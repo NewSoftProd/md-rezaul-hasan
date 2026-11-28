@@ -1,18 +1,17 @@
 import { QrCode } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import { PWA_INSTALL_URL } from "@/config/site";
 
 export function QrCodeCard() {
-  const siteUrl = new URL(import.meta.env.BASE_URL, window.location.origin).toString();
-
   return (
     <div className="qr-card mx-auto flex max-w-sm flex-col items-center gap-4 rounded-2xl border border-border bg-card p-4 text-center shadow-lg sm:flex-row sm:text-left">
       <div className="shrink-0 rounded-xl bg-white p-2 shadow-inner">
         <QRCodeSVG
-          value={siteUrl}
+          value={PWA_INSTALL_URL}
           size={160}
           includeMargin
           className="qr-code-svg h-36 w-36 sm:h-40 sm:w-40"
-          aria-label={`QR code linking to ${siteUrl}`}
+          aria-label={`QR code linking to ${PWA_INSTALL_URL}`}
         />
       </div>
       <div className="qr-card-copy min-w-0">
