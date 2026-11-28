@@ -1,3 +1,5 @@
+import { publicAsset } from "@/lib/publicAsset";
+
 export interface Project {
   id: string;
   title: string;
@@ -22,11 +24,11 @@ export const projects: Project[] = [
   {
     id: "1",
     title: "Rental Management Platform",
-    imageUrl: "/images/projects/sharkarbari/home.png",
+    imageUrl: publicAsset("images/projects/sharkarbari/home.png"),
     imageGallery: [
-      "/images/projects/sharkarbari/home.png",
-      "/images/projects/sharkarbari/content_without_footer.png",
-      "/images/projects/sharkarbari/footer_with_content.png",
+      publicAsset("images/projects/sharkarbari/home.png"),
+      publicAsset("images/projects/sharkarbari/content_without_footer.png"),
+      publicAsset("images/projects/sharkarbari/footer_with_content.png"),
     ],
     description: "A rental property management platform for landlords and tenants with lease tracking, maintenance requests, and automated payments.",
     fullDescription: "A full-featured rental management application that streamlines property operations, tenant communication, rent collection, and maintenance workflows. It supports lease lifecycle management, tenant portals, owner reporting, and automated notifications for a seamless rental experience.",
@@ -63,7 +65,7 @@ export const projects: Project[] = [
   {
     id: "2",
     title: "E-Commerce Storefront",
-   imageUrl: "/images/projects/new_portfolio/projects.png",
+   imageUrl: publicAsset("images/projects/new_portfolio/projects.png"),
     description: "Headless commerce solution with server-side rendering, cart management, and Stripe integration.",
     fullDescription: "A modern e-commerce platform built with a headless architecture, enabling seamless shopping experiences across web and mobile. Features server-side rendering for superior performance, integrated payment processing, and real-time inventory management.",
     techStack: ["Next.js", "Tailwind", "Stripe", "Supabase"],
@@ -98,12 +100,12 @@ export const projects: Project[] = [
   {
     id: "3",
     title: "Portfolio Website",
-    imageUrl: "/images/projects/old_portfolio/home.png",
+    imageUrl: publicAsset("images/projects/old_portfolio/home.png"),
     imageGallery: [
-      "/images/projects/old_portfolio/home.png",
-      "/images/projects/old_portfolio/skills.png",
-      "/images/projects/old_portfolio/projects.png",
-      "/images/projects/old_portfolio/footer.png",
+      publicAsset("images/projects/old_portfolio/home.png"),
+      publicAsset("images/projects/old_portfolio/skills.png"),
+      publicAsset("images/projects/old_portfolio/projects.png"),
+      publicAsset("images/projects/old_portfolio/footer.png"),
     ],
     description: "This is an old version of my personal portfolio website built with HTML, CSS, and JavaScript, showcasing my old projects, skills, and experience with a focus on responsive design.",
     fullDescription: "A personal portfolio website showcasing projects, education, and professional experience. Built with modern web technologies emphasizing responsive design, performance, and rich animations.",
@@ -138,7 +140,7 @@ export const projects: Project[] = [
   {
     id: "4",
     title: "Personal Blog Platform",
-  imageUrl: "/images/projects/new_portfolio/home.png",
+  imageUrl: publicAsset("images/projects/new_portfolio/home.png"),
     description: "A lightweight, static blog platform built with Next.js and Markdown support.",
     fullDescription: "A minimalist blogging platform for publishing technical articles and thoughts. Features Markdown support, syntax highlighting, and fast static generation for optimal performance.",
     techStack: ["Next.js", "Markdown", "Tailwind"],
