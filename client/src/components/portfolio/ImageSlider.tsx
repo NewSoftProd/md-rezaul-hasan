@@ -35,7 +35,7 @@ export function ImageSlider({ images, title }: ImageSliderProps) {
     <div className="mb-12">
       <div className="relative overflow-hidden rounded-lg border border-border shadow-lg bg-card">
         {/* Image Container */}
-        <div className="relative h-96 w-full bg-muted flex items-center justify-center">
+        <div className="relative h-56 w-full bg-muted flex items-center justify-center sm:h-80 lg:h-96">
           <AnimatePresence mode="wait">
             <motion.img
               key={currentIndex}

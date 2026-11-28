@@ -37,7 +37,7 @@ export default function ProjectDetailPage() {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <main className="py-24">
+      <main className="py-16 sm:py-24">
         <div className="container mx-auto px-4">
           {/* Back Button */}
           <motion.button
@@ -58,7 +58,7 @@ export default function ProjectDetailPage() {
             className="mb-12"
           >
             <div className="flex flex-wrap items-center gap-4 mb-6">
-              <h1 className="font-serif text-5xl text-foreground">{project.title}</h1>
+              <h1 className="font-serif text-4xl leading-tight text-foreground sm:text-5xl">{project.title}</h1>
               <Badge variant="outline" className="text-accent border-accent">
                 {project.status === "current" ? "Current" : "Completed"}
               </Badge>

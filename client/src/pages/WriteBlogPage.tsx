@@ -106,7 +106,7 @@ export default function WriteBlogPage() {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <main className="py-24">
+      <main className="py-16 sm:py-24">
         <div className="container mx-auto px-4 max-w-3xl">
           {/* Back Button */}
           <motion.button
@@ -124,9 +124,9 @@ export default function WriteBlogPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="mb-10"
+            className="mb-8 sm:mb-10"
           >
-            <h1 className="font-serif text-4xl text-foreground mb-2">Write a Blog Post</h1>
+            <h1 className="mb-2 font-serif text-3xl text-foreground sm:text-4xl">Write a Blog Post</h1>
             <p className="text-muted-foreground">Share your thoughts and knowledge with the world.</p>
           </motion.div>
 
@@ -136,7 +136,7 @@ export default function WriteBlogPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
             onSubmit={handleSubmit}
-            className="space-y-6 bg-card border border-border rounded-lg p-6"
+            className="space-y-6 rounded-lg border border-border bg-card p-4 sm:p-6"
           >
             {/* Title */}
             <div className="space-y-2">

@@ -36,7 +36,7 @@ export default function BlogDetailPage() {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <main className="py-24">
+      <main className="py-16 sm:py-24">
         <div className="container mx-auto px-4 max-w-3xl">
           {/* Back Button */}
           <motion.button
@@ -64,7 +64,7 @@ export default function BlogDetailPage() {
             </div>
 
             {/* Title */}
-            <h1 className="font-serif text-5xl text-foreground mb-4">{blog.title}</h1>
+            <h1 className="mb-4 font-serif text-4xl leading-tight text-foreground sm:text-5xl">{blog.title}</h1>
 
             {/* Meta Information */}
             <div className="flex flex-wrap gap-6 text-sm text-muted-foreground mb-8">
@@ -100,7 +100,7 @@ export default function BlogDetailPage() {
               <img
                 src={blog.imageUrl}
                 alt={blog.title}
-                className="w-full h-96 object-cover"
+                className="h-56 w-full object-cover sm:h-80 lg:h-96"
               />
             </motion.div>
           )}
