@@ -144,7 +144,7 @@ describe("ResumePage", () => {
 
   it("displays contact website", () => {
     renderWithProviders(<ResumePage />);
-    expect(screen.getByText(/johndoe.com/)).toBeInTheDocument();
+    expect(screen.getByText(/^johndoe\.com$/)).toBeInTheDocument();
   });
 
   it("displays professional summary section", () => {
