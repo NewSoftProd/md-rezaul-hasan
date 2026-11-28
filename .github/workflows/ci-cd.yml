@@ -75,14 +75,6 @@ jobs:
         id: short-sha
         run: echo "tag=sha-$(printf '%s' "$GITHUB_SHA" | cut -c1-7)" >> "$GITHUB_OUTPUT"
 
-      # Authenticate only for main-branch publishing; PR builds never receive Docker Hub secrets.
-      - name: Log in to Docker Hub
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
       # Generate latest, short-SHA, and branch tags.
       - name: Extract Docker metadata
         id: meta
@@ -95,19 +87,49 @@ jobs:
             type=sha,prefix=sha-,format=short
             type=ref,event=branch
 
-      # Build on pull requests without pushing; publish all tags only from main.
-      - name: Build and push image
+      # Build locally so the image can be scanned before anything is published.
+      - name: Build image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile
           build-args: |
             VITE_BASE_PATH=/${{ github.event.repository.name }}/
-          push: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+          load: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # Reject images with any fixable OS/library vulnerability before publishing.
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/md-rezaul-hasan:${{ steps.short-sha.outputs.tag }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+
+      # Authenticate and publish only after the image passes the vulnerability scan.
+      - name: Log in to Docker Hub
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push image tags
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          while IFS= read -r image_tag; do
+            if [ -n "$image_tag" ]; then
+              docker push "$image_tag"
+            fi
+          done <<< "$IMAGE_TAGS"
 
   pages_artifact:
     name: Prepare GitHub Pages artifact
