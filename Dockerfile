@@ -14,6 +14,9 @@ RUN npm run build
 
 FROM nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae AS runtime
 
+# Apply security fixes published for this Alpine release after the base image was built.
+RUN apk update && apk upgrade --no-cache
+
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /app/client/dist/ /usr/share/nginx/html/
 
