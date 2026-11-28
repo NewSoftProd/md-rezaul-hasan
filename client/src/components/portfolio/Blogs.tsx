@@ -3,9 +3,9 @@ import { ArrowRight, Bookmark, Calendar, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { blogs } from "@/data/blogs";
+import { blogs, type Blog } from "@/data/blogs";
 
-function BlogCard({ blog, index }: { blog: any; index: number }) {
+function BlogCard({ blog, index }: { blog: Blog; index: number }) {
   const navigate = useNavigate();
 
   return (

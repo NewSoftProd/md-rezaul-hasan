@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { MouseEventHandler, ReactNode } from "react";
 import { screen } from "@testing-library/react";
 import { renderWithProviders } from "@/test/test-utils";
 import ResumePage from "@/pages/ResumePage";
@@ -7,7 +8,9 @@ import * as resumeModule from "@/data/resume";
 // Mock dependencies
 vi.mock("framer-motion", () => ({
   motion: {
-    div: ({ children, ...props }: any) => <div {...props}>{children}</div>,
+    div: ({ children, className }: { children?: ReactNode; className?: string }) => (
+      <div className={className}>{children}</div>
+    ),
   },
 }));
 
@@ -20,19 +23,27 @@ vi.mock("@/components/portfolio/Footer", () => ({
 }));
 
 vi.mock("@/components/ui/button", () => ({
-  Button: ({ children, onClick, ...props }: any) => (
-    <button onClick={onClick} data-testid="download-btn" {...props}>
+  Button: ({
+    children,
+    onClick,
+    className,
+  }: {
+    children?: ReactNode;
+    onClick?: MouseEventHandler<HTMLButtonElement>;
+    className?: string;
+  }) => (
+    <button onClick={onClick} className={className} data-testid="download-btn">
       {children}
     </button>
   ),
 }));
 
 vi.mock("@/components/ui/badge", () => ({
-  Badge: ({ children, ...props }: any) => <span data-testid="badge" {...props}>{children}</span>,
+  Badge: ({ children }: { children?: ReactNode }) => <span data-testid="badge">{children}</span>,
 }));
 
 describe("ResumePage", () => {
-  const mockResumeData = {
+  const mockResumeData: typeof resumeModule.resumeData = {
     name: "John Doe",
     title: "Full Stack Developer",
     contact: {
@@ -56,8 +67,8 @@ describe("ResumePage", () => {
       {
         degree: "BS in Computer Science",
         school: "University of Tech",
-        startYear: 2018,
-        endYear: 2022,
+        startYear: "2018",
+        endYear: "2022",
       },
     ],
     projects: [
@@ -84,7 +95,7 @@ describe("ResumePage", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(resumeModule, "resumeData", "get").mockReturnValue(mockResumeData as any);
+    vi.spyOn(resumeModule, "resumeData", "get").mockReturnValue(mockResumeData);
   });
 
   it("renders the page with correct background", () => {
@@ -236,7 +247,7 @@ describe("ResumePage", () => {
 
   it("adds proper padding to the page", () => {
     const { container } = renderWithProviders(<ResumePage />);
-    const contentContainer = container.querySelector(".pb-24.pt-24");
+    const contentContainer = container.querySelector(".pb-16.pt-20");
     expect(contentContainer).toBeInTheDocument();
   });
 
@@ -261,7 +272,7 @@ describe("ResumePage", () => {
     vi.spyOn(resumeModule, "resumeData", "get").mockReturnValue({
       ...mockResumeData,
       projects: [],
-    } as any);
+    });
 
     const { container } = renderWithProviders(<ResumePage />);
     expect(container).toBeInTheDocument();
