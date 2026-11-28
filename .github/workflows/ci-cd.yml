@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
 
 permissions:
   contents: read
@@ -96,6 +98,8 @@ jobs:
           build-args: |
             VITE_BASE_PATH=/${{ github.event.repository.name }}/
           load: true
+          pull: true
+          no-cache-filters: runtime
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
@@ -106,6 +110,7 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/md-rezaul-hasan:${{ steps.short-sha.outputs.tag }}
+          version: v0.76.2
           format: table
           exit-code: "1"
           ignore-unfixed: true
