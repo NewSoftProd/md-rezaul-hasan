@@ -15,9 +15,9 @@ export function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
       <nav className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link to="/" className="font-serif text-xl tracking-tight text-foreground">
+        <Link to="/" className="max-w-[220px] truncate font-serif text-lg tracking-tight text-foreground sm:max-w-none sm:text-xl">
           MD REZAUL HASAN
         </Link>
 

@@ -81,7 +81,7 @@ export function Blogs() {
   const navigate = useNavigate();
 
   return (
-    <section id="blogs" className="border-t border-border py-24">
+    <section id="blogs" className="border-t border-border py-16 sm:py-24">
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <motion.div
@@ -89,17 +89,17 @@ export function Blogs() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+          className="mb-10 flex flex-col gap-5 sm:mb-12 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <h2 className="font-serif text-4xl text-foreground mb-4">Blogs</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl">
+            <h2 className="mb-3 font-serif text-3xl text-foreground sm:mb-4 sm:text-4xl">Blogs</h2>
+            <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
               Thoughts and insights on web development, programming, and technology trends.
             </p>
           </div>
           <Button 
             onClick={() => navigate("/write-blog")}
-            className="bg-accent hover:bg-accent/90 text-background font-medium gap-2 whitespace-nowrap"
+            className="min-h-12 w-full bg-accent hover:bg-accent/90 text-background font-medium gap-2 whitespace-nowrap sm:w-auto"
           >
             <Plus className="h-4 w-4" />
             Write Blog

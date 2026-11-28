@@ -4,17 +4,17 @@ import { skillCategories } from "@/data/skills";
 
 export function SkillsSection() {
   return (
-    <section id="skills" className="py-24">
+    <section id="skills" className="py-16 sm:py-24">
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="mb-16 text-center"
+          className="mb-10 text-center sm:mb-16"
         >
           <p className="text-sm font-semibold uppercase tracking-widest text-accent">Expertise</p>
-          <h2 className="mt-2 font-serif text-4xl text-foreground">Skills</h2>
+          <h2 className="mt-2 font-serif text-3xl text-foreground sm:text-4xl">Skills</h2>
         </motion.div>
 
         <div className="mx-auto grid max-w-4xl gap-10 md:grid-cols-2">
