@@ -21,15 +21,15 @@ export default function ResumePage() {
         <Navbar />
       </div>
 
-      <div className="container mx-auto max-w-3xl px-4 pb-24 pt-24 print:pt-0">
+      <div className="container mx-auto max-w-3xl px-4 pb-16 pt-20 sm:pb-24 sm:pt-24 print:pt-0">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
           {/* Download button */}
-          <div className="mb-8 flex justify-end print:hidden">
-            <Button onClick={handleDownloadPdf}>
+          <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-40 print:hidden sm:bottom-8 sm:right-8">
+            <Button onClick={handleDownloadPdf} className="min-h-12 shadow-lg">
               <Download className="mr-2 h-4 w-4" /> Download PDF
             </Button>
           </div>

@@ -1,0 +1,200 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test and build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ci-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      # Check out the repository before installing the client dependencies.
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Use Node 20 LTS and cache npm packages using the client lockfile.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      # Install the exact dependency versions recorded in package-lock.json.
+      - name: Install dependencies
+        run: npm ci
+        working-directory: client
+
+      # Run the existing ESLint script.
+      - name: Lint
+        run: npm run lint
+        working-directory: client
+
+      # Vitest's configured test script already runs once, so CRA's watchAll flag is not needed.
+      - name: Run tests
+        run: npm test
+        working-directory: client
+
+      # Build using the repository subpath required by GitHub Pages.
+      - name: Build application
+        run: npm run build
+        working-directory: client
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+
+  docker:
+    name: Build and publish Docker image
+    needs: test
+    runs-on: ubuntu-latest
+    concurrency:
+      group: docker-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    outputs:
+      sha_tag: ${{ steps.short-sha.outputs.tag }}
+    steps:
+      # Check out the Docker build context.
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Configure Buildx for cached Docker builds.
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Calculate the same short SHA suffix that the metadata action tags.
+      - name: Calculate short SHA tag
+        id: short-sha
+        run: echo "tag=sha-$(printf '%s' "$GITHUB_SHA" | cut -c1-7)" >> "$GITHUB_OUTPUT"
+
+      # Generate latest, short-SHA, and branch tags.
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          # Fork PRs do not have secrets; use a local-only name for their build.
+          images: ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/md-rezaul-hasan
+          tags: |
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=sha,prefix=sha-,format=short
+            type=ref,event=branch
+
+      # Build locally so the image can be scanned before anything is published.
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          build-args: |
+            VITE_BASE_PATH=/${{ github.event.repository.name }}/
+          load: true
+          pull: true
+          no-cache-filters: runtime
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Reject images with any fixable OS/library vulnerability before publishing.
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/md-rezaul-hasan:${{ steps.short-sha.outputs.tag }}
+          version: v0.76.2
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+
+      # Authenticate and publish only after the image passes the vulnerability scan.
+      - name: Log in to Docker Hub
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push image tags
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          while IFS= read -r image_tag; do
+            if [ -n "$image_tag" ]; then
+              docker push "$image_tag"
+            fi
+          done <<< "$IMAGE_TAGS"
+
+  pages_artifact:
+    name: Prepare GitHub Pages artifact
+    needs: docker
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.artifact_name.outputs.value }}
+    steps:
+      # Use a unique artifact name for each rerun of this workflow.
+      - name: Set Pages artifact name
+        id: artifact_name
+        run: echo "value=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+
+      # Pull the exact short-SHA image published by the preceding Docker job.
+      - name: Pull Docker image
+        env:
+          IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/md-rezaul-hasan:${{ needs.docker.outputs.sha_tag }}
+        run: docker pull "$IMAGE"
+
+      # Copy the generated Vite site from the nginx image for static Pages hosting.
+      - name: Extract static site
+        env:
+          IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/md-rezaul-hasan:${{ needs.docker.outputs.sha_tag }}
+        run: |
+          container_id="$(docker create "$IMAGE")"
+          mkdir -p site
+          docker cp "$container_id:/usr/share/nginx/html/." ./site/
+          docker rm "$container_id"
+          cp site/index.html site/404.html
+
+      # Upload the site as an artifact and deploy it using the Pages deployment API.
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+          name: ${{ steps.artifact_name.outputs.value }}
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: pages_artifact
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Configure the GitHub Pages deployment environment.
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy Pages site
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.pages_artifact.outputs.artifact_name }}

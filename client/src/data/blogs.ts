@@ -1,3 +1,5 @@
+import { publicAsset } from "@/lib/publicAsset";
+
 export interface Blog {
   id: string;
   title: string;
@@ -58,7 +60,7 @@ By following these practices, you'll write more maintainable and robust React ap
     date: "2025-04-01",
     readTime: "8 min read",
     category: "Frontend",
-    imageUrl: "/images/blogs/new_portfolio/home.png",
+    imageUrl: publicAsset("images/blogs/new_portfolio/home.png"),
     tags: ["React", "TypeScript", "Web Development"],
   },
   {
@@ -127,7 +129,7 @@ Mastering closures will significantly improve your JavaScript skills and code qu
     date: "2025-03-25",
     readTime: "10 min read",
     category: "JavaScript",
-    imageUrl: "/images/blogs/new_portfolio/home.png",
+    imageUrl: publicAsset("images/blogs/new_portfolio/home.png"),
     tags: ["JavaScript", "Closures", "Programming Fundamentals"],
   },
   {
@@ -197,7 +199,7 @@ By following these practices, you'll build Node.js applications that scale with 
     date: "2025-03-15",
     readTime: "12 min read",
     category: "Backend",
-    imageUrl: "/images/blogs/new_portfolio/home.png",
+    imageUrl: publicAsset("images/blogs/new_portfolio/home.png"),
     tags: ["Node.js", "Express", "Backend Architecture"],
   },
   {
@@ -263,7 +265,7 @@ The web development industry is moving towards better tools, faster experiences,
     date: "2025-03-08",
     readTime: "11 min read",
     category: "Trends",
-    imageUrl: "/images/blogs/new_portfolio/home.png",
+    imageUrl: publicAsset("images/blogs/new_portfolio/home.png"),
     tags: ["Web Development", "Trends", "Future Tech"],
   },
 ];

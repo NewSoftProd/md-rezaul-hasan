@@ -92,16 +92,118 @@
   body {
     @apply bg-background text-foreground;
     font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4 {
     font-family: 'DM Serif Display', serif;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
 /* Smooth scrolling */
 html {
   scroll-behavior: smooth;
+}
+
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  .qr-mobile-card {
+    display: none;
+  }
+
+  .qr-desktop-card {
+    display: block;
+  }
+
+  .portfolio-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 12.5rem;
+    gap: 2rem;
+  }
+
+  .qr-card {
+    width: 12.5rem;
+    max-width: 12.5rem;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .qr-code-svg {
+    width: 9rem;
+    height: 9rem;
+  }
+
+  .qr-card-copy,
+  .qr-card-label {
+    text-align: center;
+    justify-content: center;
+  }
+
+  .qr-card-title {
+    font-size: 1rem;
+  }
+
+  .portfolio-full-bleed {
+    position: relative;
+    isolation: isolate;
+    background-color: transparent;
+  }
+
+  .portfolio-full-bleed::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 50%;
+    width: 100vw;
+    background-color: hsl(var(--secondary) / 0.3);
+    content: "";
+    transform: translateX(-50%);
+  }
+}
+
+.qr-desktop-card {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+
+  .container {
+    width: 100%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  section {
+    scroll-margin-top: 4rem;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 /* Custom scrollbar */

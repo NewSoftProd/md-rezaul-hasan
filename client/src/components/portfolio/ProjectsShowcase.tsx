@@ -3,9 +3,9 @@ import { ExternalLink, Github, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { projects } from "@/data/projects";
+import { projects, type Project } from "@/data/projects";
 
-function ProjectCard({ project, index }: { project: any; index: number }) {
+function ProjectCard({ project, index }: { project: Project; index: number }) {
   const navigate = useNavigate();
 
   return (
@@ -79,17 +79,17 @@ export function ProjectsShowcase() {
   const completedProjects = projects.filter((p) => p.status === "completed");
 
   return (
-    <section id="projects" className="bg-secondary/30 py-24">
+    <section id="projects" className="portfolio-full-bleed bg-secondary/30 py-16 sm:py-24">
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="mb-16 text-center"
+          className="mb-10 text-center sm:mb-16"
         >
           <p className="text-sm font-semibold uppercase tracking-widest text-accent">Portfolio</p>
-          <h2 className="mt-2 font-serif text-4xl text-foreground">Projects</h2>
+          <h2 className="mt-2 font-serif text-3xl text-foreground sm:text-4xl">Projects</h2>
         </motion.div>
 
         {/* Current Projects */}

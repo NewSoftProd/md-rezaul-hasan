@@ -1,18 +1,30 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { MouseEventHandler, ReactNode } from "react";
 import { screen } from "@testing-library/react";
 import { renderWithProviders } from "@/test/test-utils";
 import ProjectDetailPage from "@/pages/ProjectDetailPage";
 import * as projectsModule from "@/data/projects";
+import type { Project } from "@/data/projects";
 
 // Mock dependencies
 vi.mock("framer-motion", () => ({
   motion: {
-    button: ({ children, onClick, ...props }: any) => (
-      <button onClick={onClick} {...props}>
+    button: ({
+      children,
+      onClick,
+      className,
+    }: {
+      children?: ReactNode;
+      onClick?: MouseEventHandler<HTMLButtonElement>;
+      className?: string;
+    }) => (
+      <button onClick={onClick} className={className}>
         {children}
       </button>
     ),
-    div: ({ children, ...props }: any) => <div {...props}>{children}</div>,
+    div: ({ children, className }: { children?: ReactNode; className?: string }) => (
+      <div className={className}>{children}</div>
+    ),
   },
 }));
 
@@ -25,7 +37,7 @@ vi.mock("@/components/portfolio/Footer", () => ({
 }));
 
 vi.mock("@/components/portfolio/ImageSlider", () => ({
-  ImageSlider: ({ images, title }: any) => (
+  ImageSlider: ({ images, title }: { images: string[]; title: string }) => (
     <div data-testid="image-slider">
       {title} - {images?.length} images
     </div>
@@ -33,26 +45,34 @@ vi.mock("@/components/portfolio/ImageSlider", () => ({
 }));
 
 vi.mock("@/components/ui/badge", () => ({
-  Badge: ({ children, ...props }: any) => <span data-testid="badge" {...props}>{children}</span>,
+  Badge: ({ children }: { children?: ReactNode }) => <span data-testid="badge">{children}</span>,
 }));
 
 vi.mock("@/components/ui/button", () => ({
-  Button: ({ children, onClick, ...props }: any) => (
-    <button onClick={onClick} {...props}>
+  Button: ({
+    children,
+    onClick,
+    className,
+  }: {
+    children?: ReactNode;
+    onClick?: MouseEventHandler<HTMLButtonElement>;
+    className?: string;
+  }) => (
+    <button onClick={onClick} className={className}>
       {children}
     </button>
   ),
 }));
 
 describe("ProjectDetailPage", () => {
-  const mockProject = {
+  const mockProject: Project = {
     id: "1",
     title: "Test Project",
     description: "A test project description",
     status: "completed" as const,
     year: "2023",
     role: "Developer",
-    technologies: ["React", "TypeScript"],
+    techStack: ["React", "TypeScript"],
     imageUrl: "/images/test.jpg",
   };
 
@@ -61,14 +81,14 @@ describe("ProjectDetailPage", () => {
   });
 
   it("renders Navbar component when project exists", () => {
-    vi.spyOn(projectsModule, "projects", "get").mockReturnValue([mockProject] as any);
+    vi.spyOn(projectsModule, "projects", "get").mockReturnValue([mockProject]);
     
     renderWithProviders(<ProjectDetailPage />, { initialRoute: `/project/${mockProject.id}` });
     // Note: This test structure needs proper routing setup
   });
 
   it("renders 'Project Not Found' when project ID does not exist", () => {
-    vi.spyOn(projectsModule, "projects", "get").mockReturnValue([mockProject] as any);
+    vi.spyOn(projectsModule, "projects", "get").mockReturnValue([mockProject]);
 
     renderWithProviders(<ProjectDetailPage />, { initialRoute: "/project/nonexistent" });
 
